@@ -1,0 +1,156 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: Commandes nettoyees, une ligne par commande.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+  - name: stg_order_items
+    description: Articles de commande au grain commande et numero de ligne.
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: order_item_id
+        data_tests: [not_null]
+
+  - name: stg_customers
+    description: Referentiel client nettoye.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_sellers
+    description: Referentiel vendeur nettoye.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    description: Catalogue produit nettoye.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: int_order_payments
+    description: Paiements consolides a une ligne par commande.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_orders
+    description: Commandes enrichies avec paiements, avis et delais.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: Dimension client.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_seller
+    description: Dimension vendeur.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: Dimension date commune aux faits.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_order
+    description: Dimension commande commune aux trois faits.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: order_status
+        data_tests: [not_null]
+
+  - name: fact_livraison
+    description: Une ligne par commande livree.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('dim_order')
+              field: order_id
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: purchase_date_id
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: delivered_date_id
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: estimated_date_id
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+  - name: fact_satisfaction
+    description: Une ligne par avis client.
+    columns:
+      - name: review_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_order')
+              field: order_id
+      - name: customer_id
+        data_tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: review_date_id
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: review_score
+        data_tests: [not_null]
+
+  - name: fact_detail_commande
+    description: Une ligne par article de commande.
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_order')
+              field: order_id
+      - name: order_item_id
+        data_tests: [not_null]
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_seller')
+              field: seller_id

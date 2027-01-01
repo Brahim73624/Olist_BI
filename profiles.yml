@@ -1,0 +1,8 @@
+projet_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ma_base.duckdb
+      schema: analytics
+      threads: 4
